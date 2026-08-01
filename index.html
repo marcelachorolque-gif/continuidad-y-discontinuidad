@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuidad y Discontinuidad — Expedición por Orán</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Staatliches&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#F7EFDD;
+    --parchment-2:#F0E4C8;
+    --ink:#3B2E1F;
+    --forest:#2F5233;
+    --forest-deep:#1F3A24;
+    --ochre:#D9A441;
+    --ochre-dark:#B9832B;
+    --coral:#D9613F;
+    --coral-dark:#B84A2B;
+    --sky:#5C93A8;
+    --evit:#B9832B;
+    --salto:#8A5FA8;
+    --inf:#B84A2B;
+    --cont:#2F7A45;
+    --radius:16px;
+    --shadow:0 10px 28px rgba(31,58,36,0.22);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(47,82,51,0.20), transparent 50%),
+      radial-gradient(ellipse at 85% 100%, rgba(217,164,65,0.22), transparent 50%),
+      var(--parchment);
+    color:var(--ink);
+    font-family:'Lora', serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:26px 14px 60px;
+  }
+  .wrap{width:100%; max-width:700px;}
+  h1,h2,.display{font-family:'Staatliches', sans-serif; letter-spacing:0.02em;}
+
+  .panel{
+    background:#FFFDF6;
+    border:1px solid rgba(47,82,51,0.22);
+    border-radius:var(--radius);
+    padding:28px 24px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .panel:before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:linear-gradient(90deg,var(--forest),var(--ochre),var(--coral));
+  }
+
+  /* ---------- Title screen ---------- */
+  #screenTitle{text-align:center;}
+  .compass{font-size:52px; margin-bottom:6px;}
+  #screenTitle h1{font-size:clamp(30px,6vw,44px); color:var(--forest-deep); margin:6px 0 4px; line-height:1.05;}
+  #screenTitle .sub{font-size:15px; color:#5C4A34; max-width:480px; margin:0 auto 20px; line-height:1.6;}
+  .route-preview{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:22px;}
+  .route-chip{
+    font-family:'Space Mono',monospace; font-size:11.5px; background:var(--parchment-2);
+    border:1px solid rgba(47,82,51,0.3); color:var(--forest-deep); padding:5px 10px; border-radius:999px;
+  }
+  .btn-primary{
+    background:var(--coral); color:#fff; border:none; padding:14px 30px; border-radius:12px;
+    font-family:'Staatliches',sans-serif; font-size:19px; letter-spacing:0.03em; cursor:pointer;
+    box-shadow:0 6px 0 var(--coral-dark); transition:transform 0.1s ease;
+  }
+  .btn-primary:hover{filter:brightness(1.05);}
+  .btn-primary:active{transform:translateY(3px); box-shadow:0 3px 0 var(--coral-dark);}
+  .btn-primary:focus-visible{outline:3px solid var(--ochre); outline-offset:3px;}
+
+  /* ---------- Name / intro screens ---------- */
+  .guide-row{display:flex; gap:14px; align-items:flex-start; margin-bottom:18px;}
+  .guide-avatar{flex-shrink:0; width:64px; height:64px;}
+  .guide-bubble{
+    background:var(--parchment-2); border:1px solid rgba(47,82,51,0.3); border-radius:14px;
+    padding:12px 16px; font-size:15px; line-height:1.55; position:relative;
+  }
+  .guide-bubble:before{
+    content:""; position:absolute; left:-8px; top:16px; border-width:8px 9px 8px 0; border-style:solid;
+    border-color:transparent rgba(47,82,51,0.3) transparent transparent;
+  }
+  .guide-bubble:after{
+    content:""; position:absolute; left:-6.5px; top:17px; border-width:7px 8px 7px 0; border-style:solid;
+    border-color:transparent var(--parchment-2) transparent transparent;
+  }
+  .guide-name{font-family:'Staatliches',sans-serif; color:var(--forest-deep); font-size:15px; letter-spacing:0.03em; margin-bottom:2px; display:block;}
+
+  input[type="text"]{
+    width:100%; font-family:'Lora',serif; font-size:16px; padding:12px 14px; border-radius:10px;
+    border:1.5px solid rgba(47,82,51,0.4); background:#fff; color:var(--ink); margin-bottom:14px;
+  }
+  input[type="text"]:focus-visible{outline:3px solid var(--ochre); outline-offset:1px;}
+
+  .route-list{list-style:none; padding:0; margin:0 0 20px; display:flex; flex-direction:column; gap:8px;}
+  .route-list li{
+    display:flex; align-items:center; gap:10px; font-size:14px; color:#5C4A34;
+    background:var(--parchment-2); border-radius:10px; padding:8px 12px;
+  }
+  .route-list .num{
+    font-family:'Space Mono',monospace; font-weight:700; color:var(--forest-deep);
+    background:#fff; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+    font-size:12px; flex-shrink:0;
+  }
+
+  /* ---------- Journal progress ---------- */
+  .journal-strip{display:flex; justify-content:center; gap:10px; margin:0 0 18px;}
+  .journal-stamp{
+    width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:19px; border:2px dashed rgba(47,82,51,0.35); background:#fff; opacity:0.5;
+    transition:all 0.3s ease;
+  }
+  .journal-stamp.done{opacity:1; border-style:solid; border-color:var(--forest); background:var(--parchment-2); transform:scale(1.05);}
+  .journal-stamp.active{opacity:1; border-style:solid; border-color:var(--coral); box-shadow:0 0 0 5px rgba(217,97,63,0.18);}
+
+  .base-banner{
+    display:flex; align-items:center; gap:10px; margin-bottom:14px;
+  }
+  .base-emoji{font-size:30px;}
+  .base-title{font-family:'Staatliches',sans-serif; font-size:22px; color:var(--forest-deep); letter-spacing:0.02em;}
+  .base-diff{
+    font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--ochre-dark); background:rgba(217,164,65,0.18); border:1px solid rgba(217,164,65,0.4);
+    padding:3px 9px; border-radius:999px; margin-left:auto;
+  }
+
+  .story-line{font-size:14px; color:#5C4A34; font-style:italic; margin-bottom:16px; line-height:1.55;}
+
+  .problem-card{
+    background:var(--parchment-2); border:1px dashed rgba(47,82,51,0.4); border-radius:12px;
+    padding:16px 16px; margin-bottom:16px;
+  }
+  .problem-text{font-size:15px; color:var(--ink); line-height:1.6; margin-bottom:10px;}
+  .problem-fn{font-family:'Space Mono',monospace; font-size:16px; color:var(--forest-deep); font-weight:700;}
+  .problem-point{font-family:'Space Mono',monospace; font-size:14px; color:var(--coral-dark); margin-top:6px;}
+
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px;}
+  @media (max-width:480px){ .options{grid-template-columns:1fr;} }
+  .opt{
+    font-family:'Lora',serif; font-size:14px; background:#fff; border:1.5px solid rgba(47,82,51,0.4);
+    color:var(--ink); padding:12px 12px; border-radius:12px; cursor:pointer; text-align:center;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .opt:hover:not(:disabled){border-color:var(--forest); background:rgba(47,82,51,0.06);}
+  .opt:focus-visible{outline:3px solid var(--ochre); outline-offset:2px;}
+  .opt:active:not(:disabled){transform:scale(0.98);}
+  .opt.wrong{border-color:var(--coral-dark); background:rgba(184,74,43,0.1); color:var(--coral-dark); opacity:0.55; cursor:not-allowed;}
+  .opt.correct{border-color:var(--cont); background:rgba(47,122,69,0.15); color:var(--cont); font-weight:700;}
+
+  .hint-box{
+    display:none; margin-top:10px; padding:12px 14px; border-radius:10px; font-size:13.5px; line-height:1.5;
+    background:rgba(184,131,43,0.12); border:1px solid rgba(184,131,43,0.4); color:var(--ochre-dark);
+  }
+  .hint-box.show{display:block;}
+  .hint-box b{color:var(--ink);}
+
+  .feedback{margin-top:14px; padding:14px 16px; border-radius:12px; font-size:14.5px; line-height:1.55; display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(47,122,69,0.14); border:1px solid rgba(47,122,69,0.4); color:#1F5230;}
+
+  .souvenir-box{
+    display:none; text-align:center; margin-top:14px; padding:16px; border-radius:12px;
+    background:linear-gradient(135deg, rgba(217,164,65,0.18), rgba(47,82,51,0.1));
+    border:1.5px dashed var(--ochre-dark);
+  }
+  .souvenir-box.show{display:block; animation:popIn 0.5s ease;}
+  @keyframes popIn{0%{transform:scale(0.7); opacity:0;} 60%{transform:scale(1.08);} 100%{transform:scale(1); opacity:1;}}
+  .souvenir-emoji{font-size:44px; display:block; margin-bottom:6px;}
+  .souvenir-label{font-family:'Staatliches',sans-serif; font-size:16px; color:var(--forest-deep); letter-spacing:0.02em;}
+
+  .next-btn{
+    margin-top:16px; width:100%; background:var(--forest-deep); color:#fff; border:none;
+    padding:13px; border-radius:12px; font-family:'Staatliches',sans-serif; font-size:17px; letter-spacing:0.02em;
+    cursor:pointer; display:none; transition:background 0.15s ease;
+  }
+  .next-btn.show{display:block;}
+  .next-btn:hover{background:#152A19;}
+  .next-btn:focus-visible{outline:3px solid var(--ochre); outline-offset:2px;}
+
+  /* ---------- End screen ---------- */
+  .end-title{text-align:center; font-size:30px; color:var(--forest-deep); margin:4px 0 8px;}
+  .end-sub{text-align:center; font-size:14.5px; color:#5C4A34; margin:0 0 20px; line-height:1.55;}
+  .souvenir-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px;}
+  .souvenir-cell{
+    background:var(--parchment-2); border:1px solid rgba(47,82,51,0.3); border-radius:12px;
+    padding:12px 6px; text-align:center;
+  }
+  .souvenir-cell .e{font-size:26px; display:block; margin-bottom:4px;}
+  .souvenir-cell .l{font-size:10.5px; color:#5C4A34; line-height:1.3;}
+
+  .replay-btn{
+    display:block; width:100%; background:var(--coral); color:#fff; border:none; padding:14px;
+    border-radius:12px; font-family:'Staatliches',sans-serif; font-size:18px; letter-spacing:0.02em;
+    cursor:pointer; margin-bottom:24px; box-shadow:0 6px 0 var(--coral-dark);
+  }
+  .replay-btn:active{transform:translateY(3px); box-shadow:0 3px 0 var(--coral-dark);}
+  .replay-btn:focus-visible{outline:3px solid var(--ochre); outline-offset:3px;}
+
+  .db-section h3{font-family:'Staatliches',sans-serif; font-size:18px; color:var(--forest-deep); margin:0 0 4px;}
+  .db-note{font-size:12px; color:#7A6A50; margin:0 0 12px; line-height:1.5;}
+  .db-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .db-table th, .db-table td{text-align:left; padding:8px 8px; border-bottom:1px solid rgba(47,82,51,0.15);}
+  .db-table th{font-family:'Space Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:#7A6A50;}
+  .db-empty{font-size:13px; color:#7A6A50; font-style:italic;}
+  .db-loading{font-size:13px; color:#7A6A50;}
+
+  footer{text-align:center; margin-top:22px; font-size:12px; color:#8A7A5E;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ SCREEN: TITLE ============ -->
+  <div class="panel" id="screenTitle">
+    <div class="compass">🧭</div>
+    <h1>Continuidad y Discontinuidad</h1>
+    <div class="sub">Una expedición matemática por la zona de Orán, Salta. Vas a recorrer 6 bases junto a Yastay, guía de estas tierras, resolviendo si una función es continua o discontinua en un punto — y de qué tipo.</div>
+    <div class="route-preview" id="routePreview"></div>
+    <button class="btn-primary" id="btnStart">Comenzar la expedición</button>
+  </div>
+
+  <!-- ============ SCREEN: NAME ============ -->
+  <div class="panel" id="screenName" style="display:none;">
+    <div class="guide-row">
+      <svg class="guide-avatar" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="50" cy="66" rx="26" ry="22" fill="#2F5233"/>
+        <circle cx="50" cy="38" r="22" fill="#C98A54"/>
+        <path d="M30 30 Q50 8 70 30" fill="none" stroke="#3B2E1F" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="42" cy="38" r="3.4" fill="#3B2E1F"/>
+        <circle cx="58" cy="38" r="3.4" fill="#3B2E1F"/>
+        <path d="M42 48 Q50 53 58 48" stroke="#3B2E1F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M30 22 L50 6 L70 22 Z" fill="#D9A441"/>
+      </svg>
+      <div class="guide-bubble">
+        <span class="guide-name">Yastay</span>
+        Bienvenido/a al monte. Antes de que salgamos, decime tu nombre para anotarte en el cuaderno de expedicionarios.
+      </div>
+    </div>
+    <input type="text" id="nameInput" placeholder="Tu nombre" maxlength="40" autocomplete="off">
+    <button class="btn-primary" id="btnSaveName" style="width:100%;">Anotarme y continuar</button>
+  </div>
+
+  <!-- ============ SCREEN: INTRO ============ -->
+  <div class="panel" id="screenIntro" style="display:none;">
+    <div class="guide-row">
+      <svg class="guide-avatar" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="50" cy="66" rx="26" ry="22" fill="#2F5233"/>
+        <circle cx="50" cy="38" r="22" fill="#C98A54"/>
+        <path d="M30 30 Q50 8 70 30" fill="none" stroke="#3B2E1F" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="42" cy="38" r="3.4" fill="#3B2E1F"/>
+        <circle cx="58" cy="38" r="3.4" fill="#3B2E1F"/>
+        <path d="M43 49 Q50 54 57 49" stroke="#3B2E1F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M30 22 L50 6 L70 22 Z" fill="#D9A441"/>
+      </svg>
+      <div class="guide-bubble" id="introBubble">Cargando...</div>
+    </div>
+    <ul class="route-list" id="routeList"></ul>
+    <button class="btn-primary" id="btnBeginBase1" style="width:100%;">Salir hacia la primera base</button>
+  </div>
+
+  <!-- ============ SCREEN: BASE (question) ============ -->
+  <div id="screenBase" style="display:none;">
+    <div class="journal-strip" id="journalStrip"></div>
+    <div class="panel">
+      <div class="base-banner">
+        <span class="base-emoji" id="baseEmoji">💧</span>
+        <span class="base-title" id="baseTitle">Río Blanco</span>
+        <span class="base-diff" id="baseDiff">Fácil</span>
+      </div>
+      <div class="story-line" id="storyLine"></div>
+
+      <div class="problem-card">
+        <div class="problem-text" id="problemText"></div>
+        <div class="problem-fn" id="problemFn" style="display:none;"></div>
+        <div class="problem-point" id="problemPoint"></div>
+      </div>
+
+      <div class="options" id="optionsGrid"></div>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback ok" id="feedback"></div>
+      <div class="souvenir-box" id="souvenirBox">
+        <span class="souvenir-emoji" id="souvenirEmoji">💧</span>
+        <span class="souvenir-label" id="souvenirLabel"></span>
+      </div>
+      <button class="next-btn" id="nextBtn">Continuar viaje →</button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: END ============ -->
+  <div class="panel" id="screenEnd" style="display:none;">
+    <div class="end-title">🎉 ¡Expedición completa!</div>
+    <div class="end-sub" id="endSub"></div>
+
+    <div class="souvenir-grid" id="souvenirGrid"></div>
+
+    <button class="replay-btn" id="btnReplay">Recorrer la expedición otra vez</button>
+
+    <div class="db-section">
+      <h3>📖 Cuaderno de expedicionarios</h3>
+      <p class="db-note">Este registro es compartido: tu nombre y resultado quedan visibles para cualquiera que abra este juego.</p>
+      <div id="dbContent" class="db-loading">Cargando registro...</div>
+    </div>
+  </div>
+
+  <footer>Ing. en Recursos Naturales y Medio Ambiente · Tecnicatura en Recursos Forestales · Sede Regional Orán</footer>
+</div>
+
+<script>
+/* ============ TIER / BASE METADATA ============ */
+const TIERS = [
+  { id:0, diff:"Fácil",        base:"Río Blanco",                      emoji:"💧", souvenir:"Gota cristalina del Río Blanco",
+    story:"Empezás el recorrido junto al Río Blanco, donde el agua todavía corre tranquila." },
+  { id:1, diff:"Fácil-Medio",  base:"Aguas Blancas",                   emoji:"🌉", souvenir:"Piedra de la frontera de Aguas Blancas",
+    story:"Llegás al paso de Aguas Blancas, sobre el Río Bermejo, frontera con Bolivia." },
+  { id:2, diff:"Medio",        base:"Ingenio San Martín del Tabacal",   emoji:"🎋", souvenir:"Caña dulce del Tabacal",
+    story:"El camino te lleva junto al histórico Ingenio San Martín del Tabacal, corazón productivo de la región." },
+  { id:3, diff:"Medio-Difícil",base:"Cascada El Oculto",                emoji:"🦋", souvenir:"Mariposa de la yunga de El Oculto",
+    story:"Te internás en la selva hacia la cascada de El Oculto: el paisaje cambia de golpe, como algunas funciones." },
+  { id:4, diff:"Difícil",      base:"Parque Nacional Baritú",           emoji:"🐆", souvenir:"Huella de yaguareté de Baritú",
+    story:"En Baritú la selva es densa y hay puntos donde todo se dispara sin control, como una discontinuidad infinita." },
+  { id:5, diff:"Muy Difícil",  base:"Serranías de Zenta",               emoji:"🏔️", souvenir:"Cristal de neblina de las Serranías de Zenta",
+    story:"Llegás a la cumbre: las Serranías de Zenta. El último desafío, el más exigente de la expedición." },
+];
+
+const HINTS = [
+  ["Es una función definida por una única fórmula, sin partes. Pensá qué tipo de función es.",
+   "Los polinomios son continuos en todos los números reales, sin excepción."],
+  ["Primero fijate si f(a) está definida (o qué valor le asignaron) en el punto dado.",
+   "Ahora factoreá la diferencia de cuadrados en la fórmula y simplificá para calcular el límite.",
+   "Compará el valor del límite con f(a): ¿son iguales, son distintos, o f(a) directamente no existe?"],
+  ["Fijate que tanto el numerador como el denominador se pueden factorear: buscá las raíces de cada uno.",
+   "Simplificá el factor común y calculá el límite reemplazando en lo que queda.",
+   "Compará ese límite con el valor de f(a) que te dieron (o si no está definida)."],
+  ["Esta función tiene dos fórmulas distintas según el valor de x. Calculá el límite por izquierda y por derecha, por separado.",
+   "Compará ambos límites laterales: ¿dan exactamente el mismo número?"],
+  ["Fijate qué le pasa al denominador cuando x se acerca al punto dado.",
+   "Si el denominador tiende a 0 y el numerador no, pensá qué le pasa al cociente: ¿se hace muy grande o muy chico?"],
+  ["Si aparece x³, pensá en la fórmula de diferencia o suma de cubos: a³±b³ = (a∓b)(a²∓ab+b²). Si aparece una raíz cuadrada, probá multiplicar por el conjugado.",
+   "Una vez que factorees o racionalices y simplifiques, calculá el límite y comparalo con el valor de f(a) que te dieron."]
+];
+
+const OPTS = [
+  "Continua en x = a",
+  "Discontinua evitable",
+  "Discontinua no evitable (salto finito)",
+  "Discontinua no evitable (infinita)"
+];
+
+/* ============ QUESTION BANK (50 items) ============ */
+const QUESTION_BANK = [
+  { tier:0, context:"El caudal del Río Blanco, en un tramo tranquilo, se modela con f(x) = 2x + 3 (m³/s, x en horas tras el amanecer).", fn:"2x + 3", point:"2",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"La temperatura del agua del Río Blanco varía según f(x) = −x + 18 (°C, x en horas).", fn:"−x + 18", point:"4",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"La altura de la vegetación de ribera crece según f(x) = 3x − 1 (cm, x en semanas).", fn:"3x − 1", point:"5",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"El ancho del cauce en un remanso se modela con f(x) = x² − 2x + 4 (metros, x en km recorridos).", fn:"x² − 2x + 4", point:"3",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"La cantidad de peces observados en un pozón sigue f(x) = 4x + 2 (individuos, x en días de censo).", fn:"4x + 2", point:"3",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"El nivel de turbidez tras una crecida se modela con f(x) = −2x + 25 (NTU, x en horas).", fn:"−2x + 25", point:"6",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"La cobertura de sombra ribereña sigue f(x) = x² + 1 (%, x en metros desde la orilla).", fn:"x² + 1", point:"4",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:0, context:"El flujo de sedimentos en el lecho se modela con f(x) = 5x − 3 (kg/h, x en horas de lluvia).", fn:"5x − 3", point:"2",
+    correct:"Continua en x = a", expl:"Es una función polinómica. Los polinomios son continuos en todo su dominio (todos los números reales), así que también lo es en el punto dado." },
+  { tier:1, context:"El registro de cruces fronterizos en Aguas Blancas, en cierto tramo del día, se modela con f(x) = (x² − 9)/(x − 3) para x ≠ 3, y se definió f(3) = 6 (cruces/hora).", fn:null, point:"3",
+    correct:"Continua en x = a", expl:"El límite cuando x → 3 vale 6 (factoreando la diferencia de cuadrados y simplificando), y coincide con el valor definido f(3) = 6. Como f(3) existe, el límite existe y ambos coinciden, la función es continua en x = 3." },
+  { tier:1, context:"La concentración de sedimentos del Río Bermejo cerca del paso se modela con f(x) = (x² − 4)/(x + 2) para x ≠ −2, y se definió f(−2) = 0 (NTU).", fn:null, point:"-2",
+    correct:"Discontinua evitable", expl:"El límite cuando x → -2 vale -4 (factoreando la diferencia de cuadrados y simplificando), pero se definió f(-2) = 0, que es distinto. El límite existe pero no coincide con f(-2): es una discontinuidad evitable." },
+  { tier:1, context:"El movimiento de mercadería en la feria de Aguas Blancas se aproxima con f(x) = (x² − 25)/(x − 5) para x ≠ 5, y se definió f(5) = 10 (bultos/hora).", fn:null, point:"5",
+    correct:"Continua en x = a", expl:"El límite cuando x → 5 vale 10 (factoreando la diferencia de cuadrados y simplificando), y coincide con el valor definido f(5) = 10. Como f(5) existe, el límite existe y ambos coinciden, la función es continua en x = 5." },
+  { tier:1, context:"El caudal del Río Bermejo en el paso fronterizo se modela con f(x) = x² / x para x ≠ 0, y se definió f(0) = 5 (m³/s).", fn:null, point:"0",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 0 vale 0 (factoreando la diferencia de cuadrados y simplificando), pero se definió f(0) = 5, que es distinto. El límite existe pero no coincide con f(0): es una discontinuidad evitable." },
+  { tier:1, context:"La cantidad de embarcaciones que cruzan el río se aproxima con f(x) = (x² − 16)/(x − 4) para x ≠ 4, y se definió f(4) = 8 (embarcaciones/día).", fn:null, point:"4",
+    correct:"Continua en x = a", expl:"El límite cuando x → 4 vale 8 (factoreando la diferencia de cuadrados y simplificando), y coincide con el valor definido f(4) = 8. Como f(4) existe, el límite existe y ambos coinciden, la función es continua en x = 4." },
+  { tier:1, context:"La temperatura del agua del Bermejo cerca del puente se modela con f(x) = (x² − 16)/(x + 4) para x ≠ −4 (no se definió un valor en x = −4).", fn:null, point:"-4",
+    correct:"Discontinua evitable", expl:"El límite cuando x → -4 existe y vale -8 (factoreando la diferencia de cuadrados y simplificando). Pero f(-4) no está definida, así que la discontinuidad es evitable: bastaría con definir f(-4) = -8 para que la función fuera continua." },
+  { tier:1, context:"El tránsito de camiones en la aduana se aproxima con f(x) = (x² − 36)/(x − 6) para x ≠ 6, y se definió f(6) = 10 (camiones/hora).", fn:null, point:"6",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 6 vale 12 (factoreando la diferencia de cuadrados y simplificando), pero se definió f(6) = 10, que es distinto. El límite existe pero no coincide con f(6): es una discontinuidad evitable." },
+  { tier:1, context:"La humedad ambiente cerca del río se modela con f(x) = (x² − 9)/(x + 3) para x ≠ −3, y se definió f(−3) = -6 (%).", fn:null, point:"-3",
+    correct:"Continua en x = a", expl:"El límite cuando x → -3 vale -6 (factoreando la diferencia de cuadrados y simplificando), y coincide con el valor definido f(-3) = -6. Como f(-3) existe, el límite existe y ambos coinciden, la función es continua en x = -3." },
+  { tier:1, context:"El nivel del Río Bermejo tras una crecida se modela con f(x) = (x² − 49)/(x − 7) para x ≠ 7 (no se definió un valor en x = 7).", fn:null, point:"7",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 7 existe y vale 14 (factoreando la diferencia de cuadrados y simplificando). Pero f(7) no está definida, así que la discontinuidad es evitable: bastaría con definir f(7) = 14 para que la función fuera continua." },
+  { tier:2, context:"La producción de azúcar del Ingenio, en un turno particular, se aproxima con f(x) = (x² − 1)/(x² − 3x + 2) para x ≠ 1, y se definió f(1) = -2 (toneladas/hora).", fn:null, point:"1",
+    correct:"Continua en x = a", expl:"El límite cuando x → 1 vale -2 (factoreando numerador y denominador), y coincide con f(1) = -2. La función es continua en x = 1." },
+  { tier:2, context:"El consumo de agua del ingenio para el proceso se aproxima con f(x) = (x² − 4)/(x² − 5x + 6) para x ≠ 2, y se definió f(2) = 0 (m³/h).", fn:null, point:"2",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 2 vale -4 (factoreando numerador y denominador), pero se definió f(2) = 0, que es distinto. Es una discontinuidad evitable." },
+  { tier:2, context:"La cantidad de caña cosechada en una finca aledaña se aproxima con f(x) = (x² − 9)/(x² − 4x + 3) para x ≠ 3, y se definió f(3) = 3 (toneladas/ha).", fn:null, point:"3",
+    correct:"Continua en x = a", expl:"El límite cuando x → 3 vale 3 (factoreando numerador y denominador), y coincide con f(3) = 3. La función es continua en x = 3." },
+  { tier:2, context:"El humo emitido por la chimenea del ingenio se aproxima con f(x) = (x² − 16)/(x² − 6x + 8) para x ≠ 4, y se definió f(4) = 1 (unidades de opacidad).", fn:null, point:"4",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 4 vale 4 (factoreando numerador y denominador), pero se definió f(4) = 1, que es distinto. Es una discontinuidad evitable." },
+  { tier:2, context:"El personal empleado en la molienda se aproxima con f(x) = (x² − 25)/(x² − 8x + 15) para x ≠ 5 (no se definió un valor en x = 5).", fn:null, point:"5",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 5 existe y vale 5 (factoreando numerador y denominador y cancelando el factor común). Pero f(5) no está definida, así que la discontinuidad es evitable." },
+  { tier:2, context:"La temperatura del jugo de caña en el proceso se aproxima con f(x) = (x² − 1)/(x² − x − 2) para x ≠ −1, y se definió f(−1) = 2/3.", fn:null, point:"-1",
+    correct:"Continua en x = a", expl:"El límite cuando x → -1 vale 2/3 (factoreando numerador y denominador), y coincide con f(-1) = 2/3. La función es continua en x = -1." },
+  { tier:2, context:"El rendimiento de azúcar por hectárea en una parcela se aproxima con f(x) = (x² − 4)/(x² − x − 2) para x ≠ 2, y se definió f(2) = 4/3.", fn:null, point:"2",
+    correct:"Continua en x = a", expl:"El límite cuando x → 2 vale 4/3 (factoreando numerador y denominador), y coincide con f(2) = 4/3. La función es continua en x = 2." },
+  { tier:2, context:"El área de las playas de secado del ingenio se aproxima con f(x) = x² / (x² − 3x) para x ≠ 0, y se definió f(0) = 0 (ha).", fn:null, point:"0",
+    correct:"Continua en x = a", expl:"El límite cuando x → 0 vale 0 (factoreando numerador y denominador), y coincide con f(0) = 0. La función es continua en x = 0." },
+  { tier:2, context:"La cantidad de camiones que ingresan al ingenio con caña se aproxima con f(x) = (x² − 36)/(x² − 10x + 24) para x ≠ 6 (no se definió un valor en x = 6).", fn:null, point:"6",
+    correct:"Discontinua evitable", expl:"El límite cuando x → 6 existe y vale 6 (factoreando numerador y denominador y cancelando el factor común). Pero f(6) no está definida, así que la discontinuidad es evitable." },
+  { tier:3, context:"El caudal de la cascada El Oculto cambia de régimen en un punto del sendero: f(x) = 2x + 1 si x < 2 (arroyo tranquilo) y f(x) = x² − 1 si x ≥ 2 (caída de agua), x en cientos de metros recorridos.", fn:null, point:"2",
+    correct:"Discontinua no evitable (salto finito)", expl:"El límite por izquierda en x = 2 da 5 y el límite por derecha da 3: son distintos y ambos finitos. Es una discontinuidad no evitable de salto finito." },
+  { tier:3, context:"La pendiente del sendero hacia El Oculto se modela con f(x) = 3x − 2 si x < 1 y f(x) = 4x − 3 si x ≥ 1 (grados de inclinación, x en km recorridos).", fn:null, point:"1",
+    correct:"Continua en x = a", expl:"El límite por izquierda y por derecha en x = 1 dan el mismo valor (1), y coincide con f(1) (calculado con la segunda fórmula, ya que incluye x = 1). La función es continua en x = 1." },
+  { tier:3, context:"La humedad ambiente cambia bruscamente al entrar al monte cerrado: f(x) = x + 4 si x < 3 (zona abierta) y f(x) = 2x − 1 si x ≥ 3 (bajo el dosel), x en cientos de metros.", fn:null, point:"3",
+    correct:"Discontinua no evitable (salto finito)", expl:"El límite por izquierda en x = 3 da 7 y el límite por derecha da 5: son distintos y ambos finitos. Es una discontinuidad no evitable de salto finito." },
+  { tier:3, context:"La temperatura bajo la cascada varía según f(x) = 5 − x si x < 0 y f(x) = x² + 5 si x ≥ 0 (°C, x en minutos desde el mediodía).", fn:null, point:"0",
+    correct:"Continua en x = a", expl:"El límite por izquierda y por derecha en x = 0 dan el mismo valor (5), y coincide con f(0) (calculado con la segunda fórmula, ya que incluye x = 0). La función es continua en x = 0." },
+  { tier:3, context:"El volumen de espuma visible en la base de la cascada cambia de comportamiento: f(x) = 2x si x < 4 y f(x) = x + 3 si x ≥ 4 (x en la hora del día, escala relativa).", fn:null, point:"4",
+    correct:"Discontinua no evitable (salto finito)", expl:"El límite por izquierda en x = 4 da 8 y el límite por derecha da 7: son distintos y ambos finitos. Es una discontinuidad no evitable de salto finito." },
+  { tier:3, context:"El nivel de rocío en las plantas cercanas a la cascada cambia de patrón entrada la tarde: f(x) = −x + 10 si x < 5 y f(x) = x + 2 si x ≥ 5 (x en horas desde el mediodía).", fn:null, point:"5",
+    correct:"Discontinua no evitable (salto finito)", expl:"El límite por izquierda en x = 5 da 5 y el límite por derecha da 7: son distintos y ambos finitos. Es una discontinuidad no evitable de salto finito." },
+  { tier:3, context:"El sonido (dB) percibido cerca de la cascada cambia al pasar cierto punto del mirador: f(x) = 4x − 3 si x < 2 y f(x) = x² + 3 si x ≥ 2 (x en decenas de metros).", fn:null, point:"2",
+    correct:"Discontinua no evitable (salto finito)", expl:"El límite por izquierda en x = 2 da 5 y el límite por derecha da 7: son distintos y ambos finitos. Es una discontinuidad no evitable de salto finito." },
+  { tier:3, context:"La velocidad del viento en la zona del mirador de El Oculto se modela con f(x) = 6 − x si x < 1 y f(x) = 3x + 2 si x ≥ 1 (km/h, x en horas desde el amanecer).", fn:null, point:"1",
+    correct:"Continua en x = a", expl:"El límite por izquierda y por derecha en x = 1 dan el mismo valor (5), y coincide con f(1) (calculado con la segunda fórmula, ya que incluye x = 1). La función es continua en x = 1." },
+  { tier:4, context:"La densidad de niebla en la selva de Baritú, cerca de un desfiladero, se modela con f(x) = 1/(x − 3), x en la altitud relativa (cientos de metros).", fn:"f(x) = 1 / (x − 3)", point:"3",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = 3 y el numerador no, así que el límite cuando x → 3 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"La intensidad de un manantial subterráneo de Baritú crece sin límite cerca de una grieta: f(x) = 2/(x + 2)².", fn:"f(x) = 2 / (x + 2)²", point:"-2",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = -2 y el numerador no, así que el límite cuando x → -2 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"El registro de un sensor de temperatura del parque se dispara cerca de una falla geológica: f(x) = −1/(x − 5).", fn:"f(x) = −1 / (x − 5)", point:"5",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = 5 y el numerador no, así que el límite cuando x → 5 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"La presión del agua en una vertiente de Baritú aumenta sin control cerca de un punto crítico: f(x) = 3/(x + 1)².", fn:"f(x) = 3 / (x + 1)²", point:"-1",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = -1 y el numerador no, así que el límite cuando x → -1 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"El avistamiento de aves cerca de un mirador de Baritú se modela con f(x) = (x + 2)/(x − 4).", fn:"f(x) = (x + 2) / (x − 4)", point:"4",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = 4 y el numerador no, así que el límite cuando x → 4 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"La velocidad del viento en la cumbre de Baritú se modela con f(x) = (x − 1)/(x + 3).", fn:"f(x) = (x − 1) / (x + 3)", point:"-3",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = -3 y el numerador no, así que el límite cuando x → -3 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"La radiación solar filtrada por el dosel se dispara cerca de un claro del bosque: f(x) = 5/(x − 6)².", fn:"f(x) = 5 / (x − 6)²", point:"6",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = 6 y el numerador no, así que el límite cuando x → 6 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:4, context:"El caudal de un arroyo estacional de Baritú se modela con f(x) = −4/(x + 7) cerca de su nacimiento.", fn:"f(x) = −4 / (x + 7)", point:"-7",
+    correct:"Discontinua no evitable (infinita)", expl:"El denominador se anula en x = -7 y el numerador no, así que el límite cuando x → -7 tiende a infinito (por al menos uno de los lados). Es una discontinuidad no evitable de tipo infinita." },
+  { tier:5, context:"La biomasa acumulada en un sector de las Serranías de Zenta se aproxima con f(x) = (x³ − 8)/(x − 2) para x ≠ 2, y se definió f(2) = 12 (toneladas).", fn:null, point:"2",
+    correct:"Continua en x = a", expl:"Es diferencia (o suma) de cubos: al factorear y simplificar, el límite cuando x → 2 vale 12, y coincide con f(2) = 12. La función es continua en x = 2." },
+  { tier:5, context:"La retención hídrica del suelo de altura se aproxima con f(x) = (x³ + 27)/(x + 3) para x ≠ −3, y se definió f(−3) = 9.", fn:null, point:"-3",
+    correct:"Discontinua evitable", expl:"Es diferencia (o suma) de cubos: al factorear y simplificar, el límite cuando x → -3 vale 27, pero se definió f(-3) = 9. Es una discontinuidad evitable." },
+  { tier:5, context:"El crecimiento de líquenes en las rocas de altura se aproxima con f(x) = (x³ − 1)/(x − 1) para x ≠ 1, y se definió f(1) = 3.", fn:null, point:"1",
+    correct:"Continua en x = a", expl:"Es diferencia (o suma) de cubos: al factorear y simplificar, el límite cuando x → 1 vale 3, y coincide con f(1) = 3. La función es continua en x = 1." },
+  { tier:5, context:"La densidad de vegetación en un sector rocoso se aproxima con f(x) = (x³ + 8)/(x + 2) para x ≠ −2 (no se definió un valor en x = −2).", fn:null, point:"-2",
+    correct:"Discontinua evitable", expl:"Es diferencia (o suma) de cubos: se factorea y se simplifica, y el límite cuando x → -2 existe y vale 12. Pero f(-2) no está definida: discontinuidad evitable." },
+  { tier:5, context:"La velocidad de infiltración de agua de deshielo se aproxima con f(x) = (√(x + 4) − 2)/x para x ≠ 0, y se definió f(0) = 1/4.", fn:null, point:"0",
+    correct:"Continua en x = a", expl:"Multiplicando por el conjugado, el límite cuando x → 0 vale 1/4, y coincide con f(0) = 1/4. La función es continua en x = 0." },
+  { tier:5, context:"La tasa de disolución mineral en un manantial de altura se aproxima con f(x) = (√(x + 9) − 3)/x para x ≠ 0, y se definió f(0) = 0.", fn:null, point:"0",
+    correct:"Discontinua evitable", expl:"Multiplicando por el conjugado, el límite cuando x → 0 vale 1/6, pero se definió f(0) = 0. Es una discontinuidad evitable." },
+  { tier:5, context:"La presión atmosférica relativa en la cumbre se aproxima con f(x) = (√(x + 1) − 1)/x para x ≠ 0, y se definió f(0) = 1/2.", fn:null, point:"0",
+    correct:"Continua en x = a", expl:"Multiplicando por el conjugado, el límite cuando x → 0 vale 1/2, y coincide con f(0) = 1/2. La función es continua en x = 0." },
+  { tier:5, context:"La concentración de oxígeno a gran altura se aproxima con f(x) = (√(x + 16) − 4)/x para x ≠ 0 (no se definió un valor en x = 0).", fn:null, point:"0",
+    correct:"Discontinua evitable", expl:"Multiplicando por el conjugado, el límite cuando x → 0 existe y vale 1/8. Pero f(0) no está definida: discontinuidad evitable." },
+];
+
+/* ============ STATE ============ */
+let playerName = "";
+let round = [];       // 6 items for this playthrough
+let baseIdx = 0;
+let wrongCount = 0;
+let totalWrongAll = 0;
+let souvenirsWon = [];
+
+const $ = (id) => document.getElementById(id);
+
+function pickRound(){
+  round = [];
+  for(let t=0; t<6; t++){
+    const pool = QUESTION_BANK.filter(q=>q.tier===t);
+    round.push(pool[Math.floor(Math.random()*pool.length)]);
+  }
+}
+
+function shuffled(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ============ SCREEN NAV ============ */
+function showScreen(id){
+  ["screenTitle","screenName","screenIntro","screenBase","screenEnd"].forEach(s=>{
+    $(s).style.display = (s===id) ? "block" : "none";
+  });
+}
+
+/* ============ INIT: title route preview ============ */
+function renderRoutePreview(){
+  $("routePreview").innerHTML = TIERS.map(t=>`<span class="route-chip">${t.emoji} ${t.base}</span>`).join("");
+}
+
+$("btnStart").addEventListener("click", ()=>{ showScreen("screenName"); $("nameInput").focus(); });
+
+$("btnSaveName").addEventListener("click", ()=>{
+  const v = $("nameInput").value.trim();
+  playerName = v.length ? v : "Explorador/a";
+  $("introBubble").innerHTML = `<span class="guide-name">Yastay</span>Qué bueno tenerte acá, <b>${escapeHtml(playerName)}</b>. Vamos a recorrer seis bases. En cada una vas a encontrar una función y un punto: tenés que decidir si es continua ahí, o si es discontinua — y de qué tipo. Si te equivocás no te voy a dar la respuesta, pero sí una pista para que la vuelvas a pensar. Si acertás, te vas a llevar un recuerdo de esa base.`;
+  $("routeList").innerHTML = TIERS.map((t,i)=>`<li><span class="num">${i+1}</span>${t.emoji} ${t.base} — <span style="color:#8A7A5E;">${t.diff}</span></li>`).join("");
+  showScreen("screenIntro");
+});
+$("nameInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter") $("btnSaveName").click(); });
+
+$("btnBeginBase1").addEventListener("click", ()=>{
+  pickRound();
+  baseIdx = 0; totalWrongAll = 0; souvenirsWon = [];
+  renderJournal();
+  renderBase();
+  showScreen("screenBase");
+});
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ============ JOURNAL PROGRESS ============ */
+function renderJournal(){
+  $("journalStrip").innerHTML = TIERS.map((t,i)=>{
+    let cls = "journal-stamp";
+    if(i < baseIdx) cls += " done";
+    else if(i === baseIdx) cls += " active";
+    return `<div class="${cls}" title="${t.base}">${i<baseIdx ? t.emoji : "?"}</div>`;
+  }).join("");
+}
+
+/* ============ BASE / QUESTION RENDER ============ */
+function renderBase(){
+  const tier = TIERS[baseIdx];
+  const q = round[baseIdx];
+  wrongCount = 0;
+
+  $("baseEmoji").textContent = tier.emoji;
+  $("baseTitle").textContent = tier.base;
+  $("baseDiff").textContent = tier.diff;
+  $("storyLine").textContent = tier.story;
+
+  $("problemText").textContent = q.context;
+  if(q.fn){
+    $("problemFn").style.display = "block";
+    $("problemFn").textContent = q.fn;
+  } else {
+    $("problemFn").style.display = "none";
+  }
+  $("problemPoint").textContent = "Punto a analizar: x = " + q.point;
+
+  $("hintBox").className = "hint-box";
+  $("hintBox").innerHTML = "";
+  $("feedback").className = "feedback ok";
+  $("feedback").textContent = "";
+  $("souvenirBox").className = "souvenir-box";
+  $("nextBtn").className = "next-btn";
+
+  const grid = $("optionsGrid");
+  grid.innerHTML = "";
+  shuffled(OPTS).forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt;
+    b.addEventListener("click", ()=>selectAnswer(b, opt, q, tier));
+    grid.appendChild(b);
+  });
+}
+
+function selectAnswer(btn, chosen, q, tier){
+  if(chosen === q.correct){
+    document.querySelectorAll(".opt").forEach(o=>{ o.disabled = true; });
+    btn.classList.add("correct");
+    $("feedback").classList.add("show");
+    $("feedback").textContent = "✔ ¡Correcto! " + q.expl;
+    $("souvenirEmoji").textContent = tier.emoji;
+    $("souvenirLabel").textContent = "Conseguiste: " + tier.souvenir;
+    $("souvenirBox").classList.add("show");
+    souvenirsWon.push({emoji:tier.emoji, label:tier.souvenir, base:tier.base});
+    $("nextBtn").classList.add("show");
+    $("nextBtn").textContent = (baseIdx === TIERS.length-1) ? "Ver el final de la expedición →" : "Continuar viaje →";
+    $("nextBtn").onclick = ()=>{
+      baseIdx++;
+      if(baseIdx >= TIERS.length){ finishGame(); }
+      else { renderJournal(); renderBase(); }
+    };
+  } else {
+    btn.disabled = true;
+    btn.classList.add("wrong");
+    wrongCount++;
+    totalWrongAll++;
+    const hints = HINTS[tier.id];
+    const hintIdx = Math.min(wrongCount-1, hints.length-1);
+    $("hintBox").classList.add("show");
+    $("hintBox").innerHTML = "<b>Pista de Yastay:</b> " + hints[hintIdx];
+  }
+}
+
+/* ============ END SCREEN + SHARED DATABASE ============ */
+function finishGame(){
+  $("endSub").textContent = `${playerName}, completaste las 6 bases de la expedición y juntaste ${souvenirsWon.length} recuerdos. ¡Buen trabajo con la continuidad y discontinuidad!`;
+  $("souvenirGrid").innerHTML = souvenirsWon.map(s=>`
+    <div class="souvenir-cell"><span class="e">${s.emoji}</span><span class="l">${s.label}</span></div>
+  `).join("");
+  showScreen("screenEnd");
+  saveAndShowDatabase();
+}
+
+async function saveAndShowDatabase(){
+  const dbEl = $("dbContent");
+  const key = "participante:" + Date.now() + "_" + Math.random().toString(36).slice(2,8);
+  const perfect = (totalWrongAll === 0);
+  const record = {
+    name: playerName,
+    bases: 6,
+    perfect: perfect,
+    attempts: totalWrongAll,
+    date: new Date().toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric' }),
+    _t: Date.now()
+  };
+  try{
+    await window.storage.set(key, JSON.stringify(record), true);
+  }catch(e){
+    console.error("No se pudo guardar en el registro compartido:", e);
+  }
+
+  try{
+    const listResult = await window.storage.list("participante:", true);
+    const keys = (listResult && listResult.keys) ? listResult.keys : [];
+    if(keys.length === 0){
+      dbEl.innerHTML = '<p class="db-empty">Todavía no hay expedicionarios registrados.</p>';
+      return;
+    }
+    const records = [];
+    for(const k of keys){
+      try{
+        const r = await window.storage.get(k, true);
+        if(r && r.value){ records.push(JSON.parse(r.value)); }
+      }catch(e){ /* skip unreadable entries */ }
+    }
+    records.sort((a,b)=> (b._t||0) - (a._t||0));
+    let rows = records.map(r=>`
+      <tr>
+        <td>${escapeHtml(r.name || "—")}</td>
+        <td>${r.bases || 6}/6</td>
+        <td>${r.perfect ? "✅ Sin errores" : (r.attempts + " pista(s)")}</td>
+        <td>${r.date || "—"}</td>
+      </tr>
+    `).join("");
+    dbEl.innerHTML = `
+      <table class="db-table">
+        <thead><tr><th>Nombre</th><th>Bases</th><th>Resultado</th><th>Fecha</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }catch(e){
+    dbEl.innerHTML = '<p class="db-empty">No se pudo cargar el registro compartido en este momento.</p>';
+  }
+}
+
+$("btnReplay").addEventListener("click", ()=>{
+  showScreen("screenIntro");
+});
+
+renderRoutePreview();
+</script>
+</body>
+</html>
